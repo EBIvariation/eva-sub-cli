@@ -7,7 +7,7 @@ from retry import retry
 
 from eva_sub_cli import SUBMISSION_WS_URL_VAR
 from eva_sub_cli.auth import get_auth
-from eva_sub_cli.exceptions import SubmissionUploadException
+from eva_sub_cli.exceptions import SubmissionUploadException, UnsupportedCliVersionException
 
 DEFAULT_SUBMISSION_WS_URL = 'https://www.ebi.ac.uk/eva/webservices/submission-ws/v1/'
 
@@ -51,7 +51,9 @@ class SubmissionWSClient(AppLogger):
                             headers={'Accept': 'application/json', 'Authorization': 'Bearer ' + self.auth.token},
                             json=metadata_json)
         if 400 <= response.status_code < 500:
-            raise SubmissionUploadException(f"There was an error in uploading the submission {submission_id}."
+            if 'upgrade to the latest version' in response.text:
+                raise UnsupportedCliVersionException(response.text)
+            raise SubmissionUploadException(f"There was an error in uploading the submission {submission_id}. "
                                             f"Status: {response.status_code}. Error: {response.text}")
         else:
             response.raise_for_status()
