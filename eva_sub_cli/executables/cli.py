@@ -17,7 +17,7 @@ from eva_sub_cli import orchestrator
 from eva_sub_cli.exceptions import MetadataTemplateVersionException, MetadataTemplateVersionNotFoundException, \
     SubmissionStatusException, SubmissionNotFoundException, SubmissionUploadException, NoVcfsFoundException, \
     UserFileNotFoundException, DependencyNotFoundException, WebinBadCredentialsException, InvalidFileTypeError, \
-    InvalidSubmissionException, DockerValidatorException
+    InvalidSubmissionException, DockerValidatorException, UnsupportedCliVersionException
 from eva_sub_cli.call_home import CallHomeClient
 from eva_sub_cli.file_utils import is_submission_dir_writable, DirLockError, DirLock
 from eva_sub_cli.orchestrator import VALIDATE, SUBMIT, DOCKER, NATIVE
@@ -159,6 +159,9 @@ def main():
     except InvalidSubmissionException as ise:
         print(ise.message)
         exit_status = 109
+    except UnsupportedCliVersionException as ucve:
+        print(ucve.message)
+        exit_status = 110
 
     # Process errors: displayed as exceptions and sent to call-home
     except FileNotFoundError as fne:

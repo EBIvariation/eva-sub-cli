@@ -159,6 +159,10 @@ def get_project_and_vcf_fasta_mapping_from_metadata_json(metadata_json):
 
 def verify_and_get_metadata_xlsx_version(metadata_xlsx, min_req_version):
     workbook = load_workbook(metadata_xlsx)
+    if 'PLEASE READ FIRST' not in workbook:
+        raise MetadataTemplateVersionNotFoundException(
+            f"No version information found in metadata xlsx sheet {metadata_xlsx}. "
+            f"Please download the correct template from EVA github project {get_metadata_xlsx_template_link()}")
     instructions_sheet = workbook['PLEASE READ FIRST']
     xlsx_sheet_version_value = instructions_sheet[3][0].value
     match = re.search(r'(\d+\.\d+\.\d+)', '' if xlsx_sheet_version_value is None else xlsx_sheet_version_value)
@@ -276,9 +280,13 @@ def orchestrate_process(submission_dir, metadata_json, metadata_xlsx,
 
     if metadata_json:
         metadata_json = os.path.abspath(metadata_json)
+        if not metadata_json.lower().endswith('json'):
+            raise InvalidFileTypeError(f'The file passed to --metadata_json must be a JSON file, got {metadata_json}')
     metadata_xlsx_version = None
     if metadata_xlsx:
         metadata_xlsx = os.path.abspath(metadata_xlsx)
+        if not metadata_xlsx.lower().endswith('xlsx'):
+            raise InvalidFileTypeError(f'The file passed to --metadata_xlsx must be an XLSX file, got {metadata_xlsx}')
         # check metadata xlsx version is not lower than the required min metadata template version
         metadata_xlsx_version = verify_and_get_metadata_xlsx_version(metadata_xlsx, MINIMUM_METADATA_XLSX_TEMPLATE_VERSION)
 
